@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ROGII Wellbore — Team Roadmap</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { font-size: 14px; }
+  body { 
+    font-family: 'Inter', sans-serif; 
+    background: #0B1120; 
+    color: #CBD5E1;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: #0F172A; }
+  ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: #475569; }
+  
+  .mono { font-family: 'JetBrains Mono', monospace; }
+  
+  /* Depth axis line signature element */
+  .depth-axis {
+    position: fixed; left: 0; top: 0; bottom: 0; width: 3px;
+    background: linear-gradient(180deg, #0EA5E9 0%, #6366F1 50%, #EC4899 100%);
+    z-index: 100;
+  }
+  
+  /* Sidebar */
+  .sidebar {
+    position: fixed; left: 3px; top: 0; bottom: 0; width: 220px;
+    background: #0F172A;
+    border-right: 1px solid #1E293B;
+    display: flex; flex-direction: column;
+    z-index: 50;
+  }
+  .sidebar-logo {
+    padding: 20px 16px 16px;
+    border-bottom: 1px solid #1E293B;
+  }
+  .sidebar-logo h1 { font-size: 13px; font-weight: 700; color: #F8FAFC; letter-spacing: 0.05em; text-transform: uppercase; }
+  .sidebar-logo p { font-size: 10px; color: #64748B; margin-top: 2px; font-family: 'JetBrains Mono', monospace; }
+  .sidebar-nav { flex: 1; padding: 12px 0; overflow-y: auto; }
+  .nav-section { padding: 8px 16px 4px; font-size: 9px; font-weight: 600; color: #475569; text-transform: uppercase; letter-spacing: 0.1em; }
+  .nav-item {
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 16px; cursor: pointer;
+    font-size: 12px; color: #94A3B8;
+    transition: all 0.15s; border-left: 2px solid transparent;
+    margin-left: 3px;
+  }
+  .nav-item:hover { background: #1E293B; color: #F1F5F9; }
+  .nav-item.active { background: #1E293B; color: #0EA5E9; border-left-color: #0EA5E9; }
+  .nav-item .icon { width: 14px; text-align: center; flex-shrink: 0; }
+  .sidebar-footer { padding: 12px 16px; border-top: 1px solid #1E293B; }
+  .team-badges { display: flex; gap: 6px; }
+  .team-badge { 
+    padding: 3px 8px; border-radius: 4px; font-size: 10px; font-weight: 600;
+    display: flex; align-items: center; gap: 4px;
+  }
+  .badge-a { background: #1E3A5F; color: #60A5FA; }
+  .badge-b { background: #1A2E1A; color: #4ADE80; }
+  
+  /* Main content */
+  .main { margin-left: 223px; min-height: 100vh; }
+  .topbar {
+    position: sticky; top: 0; z-index: 40;
+    background: rgba(11,17,32,0.95);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid #1E293B;
+    padding: 12px 24px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .page-title { font-size: 16px; font-weight: 600; color: #F1F5F9; }
+  .page-subtitle { font-size: 11px; color: #64748B; }
+  
+  /* Cards */
+  .card {
+    background: #0F172A;
+    border: 1px solid #1E293B;
+    border-radius: 8px;
+    padding: 16px;
+  }
+  .card-sm { padding: 12px; }
+  
+  /* Status pills */
+  .pill { 
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 2px 8px; border-radius: 20px; font-size: 10px; font-weight: 600;
+  }
+  .pill-dot { width: 5px; height: 5px; border-radius: 50%; flex-shrink: 0; }
+  .status-not-started { background: #1E293B; color: #64748B; }
+  .status-not-started .pill-dot { background: #475569; }
+  .status-in-progress { background: #1C3A5E; color: #60A5FA; }
+  .status-in-progress .pill-dot { background: #3B82F6; }
+  .status-review { background: #2D1F4E; color: #A78BFA; }
+  .status-review .pill-dot { background: #8B5CF6; }
+  .status-done { background: #052E16; color: #4ADE80; }
+  .status-done .pill-dot { background: #22C55E; }
+  
+  /* Priority */
+  .priority-high { background: #3B0D0D; color: #FCA5A5; }
+  .priority-medium { background: #1C1A05; color: #FCD34D; }
+  .priority-low { background: #0D1F1A; color: #6EE7B7; }
+  
+  /* Type badges */
+  .type-eda { background: #0C2340; color: #38BDF8; }
+  .type-modeling { background: #1A0D2E; color: #C084FC; }
+  .type-validation { background: #1A1A05; color: #FACC15; }
+  .type-submission { background: #051A0D; color: #34D399; }
+  .type-documentation { background: #1A0C0C; color: #F87171; }
+  
+  /* Progress bar */
+  .progress-bar {
+    height: 6px; background: #1E293B; border-radius: 3px; overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%; border-radius: 3px;
+    background: linear-gradient(90deg, #0EA5E9, #6366F1);
+    transition: width 0.5s ease;
+  }
+  
+  /* Sprint card */
+  .sprint-card {
+    background: #0F172A;
+    border: 1px solid #1E293B;
+    border-radius: 10px;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .sprint-card:hover { border-color: #334155; }
+  .sprint-header {
+    padding: 14px 16px;
+    display: flex; align-items: center; justify-content: space-between;
+    cursor: pointer;
+    border-bottom: 1px solid #1E293B;
+    background: #0D1526;
+  }
+  .sprint-number {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; color: #0EA5E9; font-weight: 700;
+    letter-spacing: 0.05em;
+  }
+  .sprint-name { font-size: 13px; font-weight: 600; color: #F1F5F9; margin-top: 1px; }
+  .sprint-goal { font-size: 11px; color: #64748B; margin-top: 4px; line-height: 1.4; }
+  .sprint-meta {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 16px;
+    background: #0B1426;
+    border-bottom: 1px solid #1E293B;
+    flex-wrap: wrap;
+  }
+  .meta-item { font-size: 10px; color: #64748B; display: flex; align-items: center; gap: 4px; }
+  .meta-item strong { color: #94A3B8; }
+  
+  /* Task card */
+  .task-card {
+    padding: 12px 16px;
+    border-bottom: 1px solid #131F35;
+    transition: background 0.15s;
+  }
+  .task-card:last-child { border-bottom: none; }
+  .task-card:hover { background: #0D1A2E; }
+  .task-title { font-size: 12px; font-weight: 500; color: #E2E8F0; margin-bottom: 6px; }
+  .task-row { display: flex; align-items: flex-start; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+  .task-method { font-size: 10px; color: #64748B; margin-top: 4px; line-height: 1.4; }
+  .task-output { 
+    font-size: 10px; color: #94A3B8; margin-top: 4px;
+    padding: 4px 8px; background: #131F35; border-radius: 4px;
+    border-left: 2px solid #1E40AF;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .assignee-badge {
+    font-size: 9px; font-weight: 700; padding: 2px 6px; border-radius: 4px;
+    letter-spacing: 0.03em;
+  }
+  .assignee-a { background: #1E3A5F; color: #60A5FA; }
+  .assignee-b { background: #1A2E1A; color: #4ADE80; }
+  .assignee-both { background: #2D1F4E; color: #A78BFA; }
+  
+  /* Kanban */
+  .kanban-col {
+    background: #0D1526;
+    border: 1px solid #1E293B;
+    border-radius: 8px;
+    min-height: 400px;
+    display: flex; flex-direction: column;
+  }
+  .kanban-col-header {
+    padding: 12px 14px;
+    border-bottom: 1px solid #1E293B;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .kanban-col-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; }
+  .kanban-col-count { 
+    font-size: 10px; font-family: 'JetBrains Mono', monospace;
+    padding: 1px 6px; background: #1E293B; border-radius: 10px; color: #64748B;
+  }
+  .kanban-items { padding: 10px; display: flex; flex-direction: column; gap: 8px; flex: 1; overflow-y: auto; max-height: 600px; }
+  .kanban-item {
+    background: #0F172A;
+    border: 1px solid #1E293B;
+    border-radius: 6px; padding: 10px;
+    cursor: pointer; transition: border-color 0.15s;
+  }
+  .kanban-item:hover { border-color: #334155; }
+  .kanban-item-sprint { font-size: 9px; color: #0EA5E9; font-family: 'JetBrains Mono', monospace; margin-bottom: 4px; }
+  .kanban-item-title { font-size: 11px; color: #CBD5E1; line-height: 1.3; }
+  .kanban-item-footer { display: flex; gap: 4px; margin-top: 6px; flex-wrap: wrap; }
+  
+  /* Experiment tracker */
+  .exp-table { width: 100%; border-collapse: collapse; font-size: 11px; }
+  .exp-table th { 
+    padding: 8px 10px; text-align: left;
+    border-bottom: 1px solid #1E293B;
+    color: #475569; font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em;
+    font-weight: 600; white-space: nowrap;
+  }
+  .exp-table td { 
+    padding: 8px 10px; border-bottom: 1px solid #131F35;
+    color: #94A3B8; vertical-align: top; line-height: 1.4;
+  }
+  .exp-table tr:hover td { background: #0D1A2E; }
+  .score-cell { font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 600; }
+  
+  /* Deliverables */
+  .deliverable-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 14px;
+    border-bottom: 1px solid #131F35;
+  }
+  .deliverable-icon { width: 28px; height: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 13px; flex-shrink: 0; }
+  .deliverable-name { font-size: 12px; color: #E2E8F0; }
+  .deliverable-desc { font-size: 10px; color: #64748B; margin-top: 1px; }
+  .deliverable-status { margin-left: auto; flex-shrink: 0; }
+  
+  /* Risk panel */
+  .risk-item {
+    padding: 12px 14px;
+    border: 1px solid #2D1010;
+    border-left: 3px solid #EF4444;
+    border-radius: 6px;
+    background: #160808;
+  }
+  .risk-title { font-size: 12px; font-weight: 600; color: #FCA5A5; margin-bottom: 4px; }
+  .risk-desc { font-size: 11px; color: #94A3B8; line-height: 1.5; }
+  .risk-mitigation { 
+    font-size: 10px; color: #4ADE80; margin-top: 6px;
+    padding: 4px 8px; background: #052E16; border-radius: 4px;
+  }
+  
+  /* Filters */
+  .filter-bar {
+    display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+    padding: 12px 0;
+  }
+  .filter-select {
+    background: #0F172A; border: 1px solid #1E293B; color: #94A3B8;
+    padding: 6px 10px; border-radius: 6px; font-size: 11px;
+    font-family: 'Inter', sans-serif; cursor: pointer; outline: none;
+    transition: border-color 0.15s;
+  }
+  .filter-select:hover, .filter-select:focus { border-color: #334155; color: #F1F5F9; }
+  
+  /* Section header */
+  .section-header {
+    display: flex; align-items: center; gap: 10px; margin-bottom: 16px;
+  }
+  .section-header h2 { font-size: 15px; font-weight: 700; color: #F1F5F9; }
+  .section-header .section-line { flex: 1; height: 1px; background: #1E293B; }
+  
+  /* Overall progress */
+  .overall-progress {
+    background: linear-gradient(135deg, #0F172A 0%, #0D1A2E 100%);
+    border: 1px solid #1E293B;
+    border-radius: 10px; padding: 20px;
+    margin-bottom: 20px;
+  }
+  
+  /* Dropdown in task */
+  .status-select {
+    background: #0F172A; border: 1px solid #1E293B;
+    border-radius: 4px; font-size: 10px;
+    padding: 3px 6px; color: #94A3B8; cursor: pointer;
+    font-family: 'Inter', sans-serif; outline: none;
+  }
+  .status-select:focus { border-color: #0EA5E9; }
+  
+  /* Expand toggle */
+  .chevron { 
+    transition: transform 0.2s; 
+    color: #475569; font-size: 12px;
+  }
+  .chevron.open { transform: rotate(180deg); }
+  
+  /* Grid helpers */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  
+  .content-area { padding: 20px 24px; }
+  .gap-4 { display: flex; flex-direction: column; gap: 16px; }
+  
+  @media (max-width: 1100px) {
+    .grid-4 { grid-template-columns: repeat(2, 1fr); }
+    .grid-3 { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 768px) {
+    .sidebar { width: 180px; }
+    .main { margin-left: 183px; }
+    .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+  }
+  
+  .tab-bar { display: flex; gap: 2px; background: #0F172A; border: 1px solid #1E293B; border-radius: 8px; padding: 3px; margin-bottom: 20px; }
+  .tab-btn { 
+    padding: 7px 14px; border-radius: 6px; font-size: 11px; font-weight: 500;
+    cursor: pointer; border: none; background: transparent; color: #64748B;
+    transition: all 0.15s; white-space: nowrap;
+  }
+  .tab-btn:hover { color: #CBD5E1; }
+  .tab-btn.active { background: #1E293B; color: #F1F5F9; }
+  
+  .stat-card {
+    background: #0F172A; border: 1px solid #1E293B; border-radius: 8px; padding: 16px;
+  }
+  .stat-value { font-size: 28px; font-weight: 700; font-family: 'JetBrains Mono', monospace; color: #F1F5F9; }
+  .stat-label { font-size: 11px; color: #64748B; margin-top: 2px; }
+  .stat-trend { font-size: 10px; margin-top: 6px; }
+  
+  .empty-state { padding: 40px; text-align: center; color: #334155; font-size: 12px; }
+  
+  select option { background: #0F172A; }
+  
+  .add-exp-btn {
+    background: #0EA5E9; color: white; border: none; border-radius: 6px;
+    padding: 7px 14px; font-size: 11px; font-weight: 600; cursor: pointer;
+    font-family: 'Inter', sans-serif; transition: background 0.15s;
+  }
+  .add-exp-btn:hover { background: #0284C7; }
+  
+  .input-field {
+    background: #0B1120; border: 1px solid #1E293B; color: #CBD5E1;
+    padding: 6px 10px; border-radius: 6px; font-size: 11px;
+    font-family: 'Inter', sans-serif; outline: none; width: 100%;
+  }
+  .input-field:focus { border-color: #0EA5E9; }
+  .input-field::placeholder { color: #334155; }
+  
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.7);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 200; padding: 20px;
+  }
+  .modal {
+    background: #0F172A; border: 1px solid #1E293B; border-radius: 12px;
+    padding: 24px; width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto;
+  }
+  .modal-title { font-size: 15px; font-weight: 700; color: #F1F5F9; margin-bottom: 16px; }
+  .form-group { margin-bottom: 12px; }
+  .form-label { font-size: 10px; color: #64748B; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px; display: block; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .btn-secondary {
+    background: #1E293B; color: #94A3B8; border: none; border-radius: 6px;
+    padding: 7px 14px; font-size: 11px; font-weight: 500; cursor: pointer;
+    font-family: 'Inter', sans-serif;
+  }
+  
+  .notes-area {
+    width: 100%; background: #0B1120; border: 1px solid #1E293B;
+    color: #CBD5E1; padding: 8px 10px; border-radius: 6px;
+    font-size: 11px; font-family: 'Inter', sans-serif; outline: none;
+    resize: vertical; min-height: 60px;
+  }
+  .notes-area:focus { border-color: #0EA5E9; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useEffect, useCallback } = React;
+
+// ─── DATA ───────────────────────────────────────────────────────────────
+const SPRINTS_DATA = [
+  {
+    id: 0, key: "S0",
+    name: "Sprint 0 — Setup & Understanding",
+    week: "Tuần 1",
+    goal: "Hiểu đề bài, dữ liệu đầu vào/ra, metric đánh giá. Setup môi trường làm việc.",
+    type: "Documentation",
+    tasks: [
+      { id: "S0T1", title: "Đọc kỹ Kaggle competition page", assignee: "Both", method: "Ghi lại input, output, metric, format submission", output: "notes_problem_description.md", priority: "High", type: "Documentation" },
+      { id: "S0T2", title: "Setup repo GitHub", assignee: "A", method: "Tạo cấu trúc thư mục: data/, notebooks/, src/, reports/, submissions/", output: "GitHub repo + README", priority: "High", type: "Documentation" },
+      { id: "S0T3", title: "Tạo notebook baseline", assignee: "B", method: "Load dữ liệu, kiểm tra shape, missing values, sample rows", output: "00_data_overview.ipynb", priority: "High", type: "EDA" },
+    ]
+  },
+  {
+    id: 1, key: "S1",
+    name: "Sprint 1 — EDA giữa 2 đặc trưng",
+    week: "Tuần 2",
+    goal: "Phân tích quan hệ giữa 2 đặc trưng quan trọng. Hiểu phân phối, tương quan, outlier và pattern địa chất.",
+    type: "EDA",
+    tasks: [
+      { id: "S1T1", title: "Chọn 2 đặc trưng chính để phân tích", assignee: "Both", method: "Dựa trên domain knowledge và train data", output: "feature_selection_rationale.md", priority: "High", type: "EDA" },
+      { id: "S1T2", title: "Vẽ scatter plot giữa 2 đặc trưng", assignee: "A", method: "Scatter plot, density plot, phân nhóm theo giếng", output: "eda_charts_v1/", priority: "High", type: "EDA" },
+      { id: "S1T3", title: "Kiểm tra tương quan", assignee: "B", method: "Pearson, Spearman, heatmap correlation", output: "correlation_table.csv + nhận xét", priority: "High", type: "EDA" },
+      { id: "S1T4", title: "Phân tích missing values và outliers", assignee: "Both", method: "Boxplot, histogram, z-score/IQR", output: "outlier_report.md", priority: "Medium", type: "EDA" },
+    ]
+  },
+  {
+    id: 2, key: "S2",
+    name: "Sprint 2 — EDA mở rộng & Feature Understanding",
+    week: "Tuần 3",
+    goal: "Hiểu dữ liệu theo từng giếng, theo chiều sâu. Xác định feature có ích cho modeling.",
+    type: "EDA",
+    tasks: [
+      { id: "S2T1", title: "Phân tích theo từng well", assignee: "A", method: "Group by well, plot feature distribution per well", output: "well_distribution_charts/", priority: "High", type: "EDA" },
+      { id: "S2T2", title: "Kiểm tra drift train/test và giữa các well", assignee: "B", method: "So sánh histogram, KDE, summary statistics", output: "data_drift_report.md", priority: "Medium", type: "Validation" },
+      { id: "S2T3", title: "Tạo feature insight notebook", assignee: "Both", method: "Tổng hợp EDA → đề xuất feature engineering", output: "01_feature_insight.ipynb", priority: "High", type: "EDA" },
+    ]
+  },
+  {
+    id: 3, key: "S3",
+    name: "Sprint 3 — Baseline Model",
+    week: "Tuần 4",
+    goal: "Xây baseline đơn giản để có điểm đầu tiên. Thiết lập validation pipeline.",
+    type: "Modeling",
+    tasks: [
+      { id: "S3T1", title: "Tạo validation split chiến lược", assignee: "A", method: "Split theo well hoặc group-based để tránh leakage", output: "validation_strategy.md", priority: "High", type: "Validation" },
+      { id: "S3T2", title: "Train baseline model", assignee: "B", method: "Linear model, KNN, Random Forest hoặc model đơn giản phù hợp", output: "baseline_score.txt", priority: "High", type: "Modeling" },
+      { id: "S3T3", title: "Tạo file submission đầu tiên", assignee: "Both", method: "Predict test set, format theo Kaggle", output: "submission_baseline.csv", priority: "High", type: "Submission" },
+    ]
+  },
+  {
+    id: 4, key: "S4",
+    name: "Sprint 4 — Smoothing Spline",
+    week: "Tuần 5",
+    goal: "Thử smoothing spline để khai thác tính liên tục của dữ liệu giếng khoan.",
+    type: "Modeling",
+    tasks: [
+      { id: "S4T1", title: "Fit smoothing spline trên từng well", assignee: "A", method: "scipy interpolation/smoothing spline per well", output: "spline_fit_charts/", priority: "Medium", type: "Modeling" },
+      { id: "S4T2", title: "So sánh spline với baseline", assignee: "B", method: "Cross-validation, so sánh metric", output: "model_comparison_v1.csv", priority: "High", type: "Validation" },
+      { id: "S4T3", title: "Phân tích khi nào spline hiệu quả", assignee: "Both", method: "Xem lỗi theo well, theo vùng dữ liệu", output: "spline_analysis.md", priority: "Low", type: "Modeling" },
+    ]
+  },
+  {
+    id: 5, key: "S5",
+    name: "Sprint 5 — PCA trên dữ liệu tham chiếu",
+    week: "Tuần 6",
+    goal: "Giảm chiều / trích xuất cấu trúc ẩn. Kiểm tra PCA có giúp model ổn định hơn.",
+    type: "Modeling",
+    tasks: [
+      { id: "S5T1", title: "Chuẩn hóa dữ liệu tham chiếu", assignee: "A", method: "StandardScaler / RobustScaler", output: "02_preprocessing.ipynb", priority: "Medium", type: "Modeling" },
+      { id: "S5T2", title: "Áp dụng PCA", assignee: "B", method: "Explained variance ratio, scree plot", output: "pca_variance_chart.png", priority: "Medium", type: "Modeling" },
+      { id: "S5T3", title: "Dùng PCA components làm feature", assignee: "Both", method: "Ghép principal components vào pipeline", output: "baseline_vs_pca_comparison.csv", priority: "Medium", type: "Validation" },
+    ]
+  },
+  {
+    id: 6, key: "S6",
+    name: "Sprint 6 — Feature Engineering nâng cao",
+    week: "Tuần 7",
+    goal: "Tạo feature tốt hơn từ dữ liệu địa chất và wellbore.",
+    type: "Modeling",
+    tasks: [
+      { id: "S6T1", title: "Tạo rolling/window features", assignee: "A", method: "Rolling mean, rolling std, local slope theo chiều sâu", output: "window_features_set/", priority: "High", type: "Modeling" },
+      { id: "S6T2", title: "Tạo interaction features", assignee: "B", method: "Ratio, difference, polynomial interaction", output: "feature_importance_v1.csv", priority: "High", type: "Modeling" },
+      { id: "S6T3", title: "Kiểm tra leakage", assignee: "Both", method: "Review feature có dùng info tương lai/test không", output: "anti_leakage_checklist.md", priority: "High", type: "Validation" },
+    ]
+  },
+  {
+    id: 7, key: "S7",
+    name: "Sprint 7 — Modern ML Models",
+    week: "Tuần 8",
+    goal: "Thử các mô hình gradient boosting và ensemble mạnh hơn.",
+    type: "Modeling",
+    tasks: [
+      { id: "S7T1", title: "Train Gradient Boosting models", assignee: "A", method: "XGBoost, LightGBM hoặc CatBoost", output: "gbm_scores + feature_importance/", priority: "High", type: "Modeling" },
+      { id: "S7T2", title: "Train ensemble model", assignee: "B", method: "Averaging, weighted blending, stacking đơn giản", output: "submission_ensemble.csv", priority: "High", type: "Submission" },
+      { id: "S7T3", title: "So sánh toàn bộ mô hình", assignee: "Both", method: "Experiment table tổng hợp", output: "internal_leaderboard.csv", priority: "Medium", type: "Validation" },
+    ]
+  },
+  {
+    id: 8, key: "S8",
+    name: "Sprint 8 — Advanced / Deep Learning",
+    week: "Tuần 9",
+    goal: "Thử sequence modeling và representation learning nếu thời gian cho phép.",
+    type: "Modeling",
+    tasks: [
+      { id: "S8T1", title: "Sequence modeling (1D CNN / LSTM)", assignee: "A", method: "1D CNN, LSTM, Transformer nhỏ cho dữ liệu chuỗi theo chiều sâu", output: "dl_prototype.ipynb", priority: "Medium", type: "Modeling" },
+      { id: "S8T2", title: "Representation learning", assignee: "B", method: "Autoencoder hoặc embedding cho reference data", output: "new_feature_representation/", priority: "Low", type: "Modeling" },
+      { id: "S8T3", title: "Đánh giá cost-benefit deep learning", assignee: "Both", method: "So sánh độ phức tạp, thời gian train, score", output: "dl_decision.md", priority: "Medium", type: "Validation" },
+    ]
+  },
+  {
+    id: 9, key: "S9",
+    name: "Sprint 9 — Final Tuning & Submission",
+    week: "Tuần 10",
+    goal: "Chốt mô hình tốt nhất, tối ưu submission cuối cùng.",
+    type: "Submission",
+    tasks: [
+      { id: "S9T1", title: "Hyperparameter tuning", assignee: "A", method: "Optuna / Grid Search / Random Search", output: "best_config.yaml", priority: "High", type: "Modeling" },
+      { id: "S9T2", title: "Error analysis chi tiết", assignee: "B", method: "Lỗi theo well, theo vùng, theo feature range", output: "error_analysis_report.md", priority: "High", type: "Validation" },
+      { id: "S9T3", title: "Final ensemble submission", assignee: "Both", method: "Blend các mô hình tốt nhất", output: "final_submission.csv", priority: "High", type: "Submission" },
+    ]
+  },
+  {
+    id: 10, key: "S10",
+    name: "Sprint 10 — Documentation & Portfolio",
+    week: "Tuần 11",
+    goal: "Biến dự án thành portfolio ML/AI Engineering chuyên nghiệp.",
+    type: "Documentation",
+    tasks: [
+      { id: "S10T1", title: "Viết README hoàn chỉnh", assignee: "A", method: "Mô tả bài toán, pipeline, kết quả, hướng dẫn chạy", output: "README.md", priority: "High", type: "Documentation" },
+      { id: "S10T2", title: "Viết technical report", assignee: "B", method: "Tóm tắt EDA, modeling, validation, bài học kinh nghiệm", output: "report.pdf / report.md", priority: "High", type: "Documentation" },
+      { id: "S10T3", title: "Chuẩn bị slide demo", assignee: "Both", method: "Problem → Approach → Experiments → Results", output: "portfolio_slides.pdf", priority: "Medium", type: "Documentation" },
+    ]
+  },
+];
+
+const DELIVERABLES_DATA = [
+  { id: "D1", icon: "📊", name: "Biểu đồ EDA", desc: "Scatter, density, correlation heatmap, well distribution", status: "Not Started" },
+  { id: "D2", icon: "📓", name: "Notebook phân tích", desc: "00_data_overview.ipynb, 01_feature_insight.ipynb", status: "Not Started" },
+  { id: "D3", icon: "🤖", name: "Baseline model", desc: "Score cơ sở trên validation set + public LB", status: "Not Started" },
+  { id: "D4", icon: "📋", name: "Bảng cross-validation", desc: "CV scores của tất cả mô hình đã thử", status: "Not Started" },
+  { id: "D5", icon: "📤", name: "File submission", desc: "submission_baseline.csv → final_submission.csv", status: "Not Started" },
+  { id: "D6", icon: "🐛", name: "Báo cáo lỗi & phân tích", desc: "Error analysis theo well, region, feature range", status: "Not Started" },
+  { id: "D7", icon: "🎯", name: "Slide tổng kết", desc: "Problem → Approach → Experiments → Results", status: "Not Started" },
+];
+
+const RISKS_DATA = [
+  { id: "R1", title: "Data Leakage", desc: "Feature vô tình sử dụng thông tin từ tương lai hoặc từ test set, khiến validation score ảo.", mitigation: "✅ Dùng group-based CV, anti-leakage checklist Sprint 6" },
+  { id: "R2", title: "Overfitting", desc: "Mô hình học thuộc train set nhưng không generalize. Đặc biệt nguy hiểm với deep model và feature engineering phức tạp.", mitigation: "✅ Monitor gap giữa train và CV score, early stopping, regularization" },
+  { id: "R3", title: "Sai validation split", desc: "Split ngẫu nhiên theo row thay vì theo well → CV score không reflect thực tế khi predict giếng mới.", mitigation: "✅ Luôn split theo well (group-based) từ Sprint 3" },
+  { id: "R4", title: "Hiểu sai đặc trưng địa chất", desc: "Interprete sai ý nghĩa vật lý của feature, dẫn đến feature engineering không hợp lý hoặc outlier handling sai.", mitigation: "✅ Đọc kỹ competition description, tham khảo wellbore geology docs" },
+  { id: "R5", title: "Mô hình quá phức tạp", desc: "Deep learning hoặc stacking 5 tầng tốn thời gian mà score không cải thiện đáng kể so với gradient boosting đơn giản.", mitigation: "✅ Sprint 8 có cost-benefit analysis trước khi commit vào DL" },
+];
+
+const EXPERIMENTS_INIT = [
+  { id: "E1", name: "Random Forest (baseline)", features: "Raw features", val_score: "—", lb_score: "—", note: "Baseline cơ sở", next: "Feature engineering" },
+  { id: "E2", name: "Smoothing Spline", features: "Raw per well", val_score: "—", lb_score: "—", note: "Khai thác tính liên tục", next: "So sánh với baseline" },
+  { id: "E3", name: "PCA + Linear", features: "PCA components", val_score: "—", lb_score: "—", note: "Giảm chiều reference data", next: "Thêm original features" },
+  { id: "E4", name: "LightGBM", features: "Engineered features", val_score: "—", lb_score: "—", note: "Modern gradient boosting", next: "Tune hyperparams" },
+  { id: "E5", name: "Ensemble (blend)", features: "All models", val_score: "—", lb_score: "—", note: "Weighted averaging", next: "Final submission" },
+];
+
+const STATUS_OPTIONS = ["Not Started", "In Progress", "Review", "Done"];
+const ASSIGNEE_OPTIONS = ["All", "A", "B", "Both"];
+const TYPE_OPTIONS = ["All", "EDA", "Modeling", "Validation", "Submission", "Documentation"];
+const PRIORITY_OPTIONS = ["All", "High", "Medium", "Low"];
+
+// ─── UTILS ───────────────────────────────────────────────────────────────
+function statusClass(s) {
+  return { "Not Started": "status-not-started", "In Progress": "status-in-progress", "Review": "status-review", "Done": "status-done" }[s] || "status-not-started";
+}
+function priorityClass(p) {
+  return { "High": "priority-high", "Medium": "priority-medium", "Low": "priority-low" }[p] || "priority-medium";
+}
+function typeClass(t) {
+  return { "EDA": "type-eda", "Modeling": "type-modeling", "Validation": "type-validation", "Submission": "type-submission", "Documentation": "type-documentation" }[t] || "type-eda";
+}
+function assigneeClass(a) {
+  return { "A": "assignee-a", "B": "assignee-b", "Both": "assignee-both" }[a] || "assignee-both";
+}
+function assigneeLabel(a) {
+  return { "A": "Member A", "B": "Member B", "Both": "Cả hai" }[a] || a;
+}
+function calcProgress(tasks, statuses) {
+  if (!tasks.length) return 0;
+  const done = tasks.filter(t => (statuses[t.id] || t.status || "Not Started") === "Done").length;
+  return Math.round((done / tasks.length) * 100);
+}
+
+// ─── COMPONENTS ──────────────────────────────────────────────────────────
+function StatusPill({ status }) {
+  return (
+    <span className={`pill ${statusClass(status)}`}>
+      <span className="pill-dot"></span>{status}
+    </span>
+  );
+}
+
+function TaskCard({ task, taskStatus, onStatusChange }) {
+  const status = taskStatus || "Not Started";
+  return (
+    <div className="task-card">
+      <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 8 }}>
+        <div className="task-title">{task.title}</div>
+        <select
+          className="status-select"
+          value={status}
+          onChange={e => onStatusChange(task.id, e.target.value)}
+          onClick={e => e.stopPropagation()}
+        >
+          {STATUS_OPTIONS.map(s => <option key={s} value={s}>{s}</option>)}
+        </select>
+      </div>
+      <div className="task-row">
+        <span className={`assignee-badge ${assigneeClass(task.assignee)}`}>{assigneeLabel(task.assignee)}</span>
+        <span className={`pill ${priorityClass(task.priority)}`}>{task.priority}</span>
+        <span className={`pill ${typeClass(task.type)}`}>{task.type}</span>
+      </div>
+      <div className="task-method">🔧 {task.method}</div>
+      <div className="task-output">📦 {task.output}</div>
+    </div>
+  );
+}
+
+function SprintCard({ sprint, taskStatuses, onStatusChange, filterAssignee, filterStatus, filterType }) {
+  const [expanded, setExpanded] = useState(false);
+  
+  const filteredTasks = sprint.tasks.filter(t => {
+    if (filterAssignee !== "All" && t.assignee !== filterAssignee) return false;
+    if (filterStatus !== "All" && (taskStatuses[t.id] || "Not Started") !== filterStatus) return false;
+    if (filterType !== "All" && t.type !== filterType) return false;
+    return true;
+  });
+  
+  if (filteredTasks.length === 0 && (filterAssignee !== "All" || filterStatus !== "All" || filterType !== "All")) return null;
+  
+  const progress = calcProgress(sprint.tasks, taskStatuses);
+  const displayTasks = filterAssignee !== "All" || filterStatus !== "All" || filterType !== "All" ? filteredTasks : sprint.tasks;
+  
+  return (
+    <div className="sprint-card">
+      <div className="sprint-header" onClick={() => setExpanded(!expanded)}>
+        <div style={{ flex: 1 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+            <span className="sprint-number mono">{sprint.key}</span>
+            <span style={{ fontSize: 10, color: "#475569" }}>·</span>
+            <span style={{ fontSize: 10, color: "#64748B" }}>{sprint.week}</span>
+            <span className={`pill ${typeClass(sprint.type)}`} style={{ marginLeft: 4 }}>{sprint.type}</span>
+          </div>
+          <div className="sprint-name">{sprint.name.replace(/^Sprint \d+ — /, '')}</div>
+          <div style={{ marginTop: 8 }}>
+            <div className="progress-bar">
+              <div className="progress-fill" style={{ width: `${progress}%` }}></div>
+            </div>
+            <div style={{ fontSize: 9, color: "#475569", marginTop: 3, fontFamily: "JetBrains Mono, monospace" }}>{progress}% hoàn thành</div>
+          </div>
+        </div>
+        <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 6 }}>
+          <span className="chevron" style={{ transform: expanded ? "rotate(180deg)" : "none", transition: "transform 0.2s" }}>▼</span>
+          <span style={{ fontSize: 10, color: "#475569", fontFamily: "JetBrains Mono" }}>{sprint.tasks.length} tasks</span>
+        </div>
+      </div>
+      
+      <div className="sprint-meta">
+        <span className="meta-item">🎯 <strong>Mục tiêu:</strong> {sprint.goal}</span>
+      </div>
+      
+      {expanded && (
+        <div>
+          {displayTasks.map(task => (
+            <TaskCard
+              key={task.id}
+              task={task}
+              taskStatus={taskStatuses[task.id] || "Not Started"}
+              onStatusChange={onStatusChange}
+            />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function KanbanBoard({ allTasks, taskStatuses, onStatusChange }) {
+  const cols = ["Not Started", "In Progress", "Review", "Done"];
+  const colColors = { "Not Started": "#475569", "In Progress": "#3B82F6", "Review": "#8B5CF6", "Done": "#22C55E" };
+  const colBg = { "Not Started": "#0D1526", "In Progress": "#0D1526", "Review": "#0D1526", "Done": "#0D1526" };
+  
+  return (
+    <div style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 12 }}>
+      {cols.map(col => {
+        const items = allTasks.filter(t => (taskStatuses[t.id] || "Not Started") === col);
+        return (
+          <div key={col} className="kanban-col">
+            <div className="kanban-col-header">
+              <span className="kanban-col-title" style={{ color: colColors[col] }}>{col}</span>
+              <span className="kanban-col-count">{items.length}</span>
+            </div>
+            <div className="kanban-items">
+              {items.length === 0 && <div className="empty-state">—</div>}
+              {items.map(task => {
+                const sprint = SPRINTS_DATA.find(s => s.tasks.some(t => t.id === task.id));
+                return (
+                  <div key={task.id} className="kanban-item">
+                    <div className="kanban-item-sprint">{sprint?.key} · {sprint?.week}</div>
+                    <div className="kanban-item-title">{task.title}</div>
+                    <div className="kanban-item-footer">
+                      <span className={`assignee-badge ${assigneeClass(task.assignee)}`}>{assigneeLabel(task.assignee)}</span>
+                      <span className={`pill ${typeClass(task.type)}`}>{task.type}</span>
+                    </div>
+                    <div style={{ marginTop: 8 }}>
+                      <select
+                        className="status-select"
+                        value={taskStatuses[task.id] || "Not Started"}
+                        onChange={e => onStatusChange(task.id, e.target.value)}
+                        style={{ width: "100%" }}
+                      >
+                        {STATUS_OPTIONS.map(s => <option key={s}>{s}</option>)}
+                      </select>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function ExperimentTracker({ experiments, setExperiments }) {
+  const [showModal, setShowModal] = useState(false);
+  const [form, setForm] = useState({ name: "", features: "", val_score: "—", lb_score: "—", note: "", next: "" });
+  
+  const handleAdd = () => {
+    if (!form.name) return;
+    setExperiments(prev => [...prev, { ...form, id: "E" + Date.now() }]);
+    setForm({ name: "", features: "", val_score: "—", lb_score: "—", note: "", next: "" });
+    setShowModal(false);
+  };
+  const handleUpdate = (id, field, val) => {
+    setExperiments(prev => prev.map(e => e.id === id ? { ...e, [field]: val } : e));
+  };
+  const handleDelete = (id) => {
+    setExperiments(prev => prev.filter(e => e.id !== id));
+  };
+  
+  return (
+    <div>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
+        <div>
+          <div style={{ fontSize: 13, fontWeight: 700, color: "#F1F5F9" }}>Experiment Tracker</div>
+          <div style={{ fontSize: 10, color: "#64748B", marginTop: 2 }}>Theo dõi tất cả mô hình đã thử nghiệm</div>
+        </div>
+        <button className="add-exp-btn" onClick={() => setShowModal(true)}>+ Add Experiment</button>
+      </div>
+      
+      <div style={{ overflowX: "auto" }}>
+        <table className="exp-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Model Name</th>
+              <th>Features Used</th>
+              <th>Val Score</th>
+              <th>Public LB</th>
+              <th>Nhận xét</th>
+              <th>Next Action</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {experiments.map((exp, i) => (
+              <tr key={exp.id}>
+                <td><span className="mono" style={{ color: "#475569", fontSize: 10 }}>{String(i+1).padStart(2,'0')}</span></td>
+                <td style={{ color: "#E2E8F0", fontWeight: 500 }}>
+                  <input className="input-field" style={{ minWidth: 140 }} value={exp.name} onChange={e => handleUpdate(exp.id, "name", e.target.value)} />
+                </td>
+                <td><input className="input-field" style={{ minWidth: 160 }} value={exp.features} onChange={e => handleUpdate(exp.id, "features", e.target.value)} /></td>
+                <td>
+                  <input className="input-field score-cell" style={{ width: 80, color: "#34D399" }} value={exp.val_score} onChange={e => handleUpdate(exp.id, "val_score", e.target.value)} />
+                </td>
+                <td>
+                  <input className="input-field score-cell" style={{ width: 80, color: "#60A5FA" }} value={exp.lb_score} onChange={e => handleUpdate(exp.id, "lb_score", e.target.value)} />
+                </td>
+                <td><input className="input-field" style={{ minWidth: 140 }} value={exp.note} onChange={e => handleUpdate(exp.id, "note", e.target.value)} /></td>
+                <td><input className="input-field" style={{ minWidth: 140 }} value={exp.next} onChange={e => handleUpdate(exp.id, "next", e.target.value)} /></td>
+                <td>
+                  <button onClick={() => handleDelete(exp.id)} style={{ background: "none", border: "none", color: "#EF4444", cursor: "pointer", fontSize: 12, padding: "2px 6px" }}>✕</button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      
+      {showModal && (
+        <div className="modal-overlay" onClick={() => setShowModal(false)}>
+          <div className="modal" onClick={e => e.stopPropagation()}>
+            <div className="modal-title">➕ Thêm Experiment mới</div>
+            <div className="form-group">
+              <label className="form-label">Model Name *</label>
+              <input className="input-field" value={form.name} onChange={e => setForm({...form, name: e.target.value})} placeholder="VD: XGBoost + rolling features" />
+            </div>
+            <div className="form-group">
+              <label className="form-label">Features Used</label>
+              <input className="input-field" value={form.features} onChange={e => setForm({...form, features: e.target.value})} placeholder="VD: raw + window + pca_5" />
+            </div>
+            <div className="form-row">
+              <div className="form-group">
+                <label className="form-label">Val Score</label>
+                <input className="input-field" value={form.val_score} onChange={e => setForm({...form, val_score: e.target.value})} placeholder="—" />
+              </div>
+              <div className="form-group">
+                <label className="form-label">Public LB Score</label>
+                <input className="input-field" value={form.lb_score} onChange={e => setForm({...form, lb_score: e.target.value})} placeholder="—" />
+              </div>
+            </div>
+            <div className="form-group">
+              <label className="form-label">Nhận xét</label>
+              <textarea className="notes-area" value={form.note} onChange={e => setForm({...form, note: e.target.value})} placeholder="Quan sát, vấn đề gặp phải..." />
+            </div>
+            <div className="form-group">
+              <label className="form-label">Next Action</label>
+              <input className="input-field" value={form.next} onChange={e => setForm({...form, next: e.target.value})} placeholder="VD: Tune learning rate" />
+            </div>
+            <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
+              <button className="btn-secondary" onClick={() => setShowModal(false)}>Huỷ</button>
+              <button className="add-exp-btn" onClick={handleAdd}>Thêm</button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function DeliverablesPanel({ deliverables, setDeliverables }) {
+  const handleStatus = (id, val) => setDeliverables(prev => prev.map(d => d.id === id ? { ...d, status: val } : d));
+  
+  const counts = { Done: 0, "In Progress": 0, "Not Started": 0 };
+  deliverables.forEach(d => { if (counts[d.status] !== undefined) counts[d.status]++; });
+  
+  return (
+    <div>
+      <div style={{ display: "flex", gap: 10, marginBottom: 14, flexWrap: "wrap" }}>
+        <span className={`pill status-done`}>✅ Done: {counts.Done}</span>
+        <span className={`pill status-in-progress`}>🔵 In Progress: {counts["In Progress"]}</span>
+        <span className={`pill status-not-started`}>⬜ Not Started: {counts["Not Started"]}</span>
+      </div>
+      <div className="card" style={{ padding: 0, overflow: "hidden" }}>
+        {deliverables.map((d, i) => (
+          <div key={d.id} className="deliverable-item" style={{ borderBottom: i < deliverables.length-1 ? "1px solid #131F35" : "none" }}>
+            <div className="deliverable-icon" style={{ background: "#1E293B" }}>{d.icon}</div>
+            <div>
+              <div className="deliverable-name">{d.name}</div>
+              <div className="deliverable-desc">{d.desc}</div>
+            </div>
+            <div className="deliverable-status">
+              <select className="status-select" value={d.status} onChange={e => handleStatus(d.id, e.target.value)}>
+                {STATUS_OPTIONS.map(s => <option key={s}>{s}</option>)}
+              </select>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function RiskPanel() {
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+      {RISKS_DATA.map(r => (
+        <div key={r.id} className="risk-item">
+          <div className="risk-title">⚠️ {r.title}</div>
+          <div className="risk-desc">{r.desc}</div>
+          <div className="risk-mitigation">{r.mitigation}</div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function OverallProgress({ allTasks, taskStatuses }) {
+  const total = allTasks.length;
+  const done = allTasks.filter(t => (taskStatuses[t.id] || "Not Started") === "Done").length;
+  const inProgress = allTasks.filter(t => (taskStatuses[t.id] || "Not Started") === "In Progress").length;
+  const review = allTasks.filter(t => (taskStatuses[t.id] || "Not Started") === "Review").length;
+  const pct = Math.round((done / total) * 100);
+  
+  return (
+    <div className="overall-progress">
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
+        <div>
+          <div style={{ fontSize: 11, color: "#64748B", textTransform: "uppercase", letterSpacing: "0.08em", fontWeight: 600 }}>Tiến độ tổng thể · ROGII Wellbore</div>
+          <div style={{ fontSize: 28, fontWeight: 700, color: "#F1F5F9", fontFamily: "JetBrains Mono", marginTop: 2 }}>{pct}<span style={{ fontSize: 14, color: "#64748B" }}>%</span></div>
+        </div>
+        <div style={{ display: "flex", gap: 16 }}>
+          <div style={{ textAlign: "center" }}>
+            <div style={{ fontSize: 20, fontWeight: 700, color: "#4ADE80", fontFamily: "JetBrains Mono" }}>{done}</div>
+            <div style={{ fontSize: 9, color: "#64748B" }}>DONE</div>
+          </div>
+          <div style={{ textAlign: "center" }}>
+            <div style={{ fontSize: 20, fontWeight: 700, color: "#60A5FA", fontFamily: "JetBrains Mono" }}>{inProgress}</div>
+            <div style={{ fontSize: 9, color: "#64748B" }}>IN PROGRESS</div>
+          </div>
+          <div style={{ textAlign: "center" }}>
+            <div style={{ fontSize: 20, fontWeight: 700, color: "#A78BFA", fontFamily: "JetBrains Mono" }}>{review}</div>
+            <div style={{ fontSize: 9, color: "#64748B" }}>REVIEW</div>
+          </div>
+          <div style={{ textAlign: "center" }}>
+            <div style={{ fontSize: 20, fontWeight: 700, color: "#F1F5F9", fontFamily: "JetBrains Mono" }}>{total}</div>
+            <div style={{ fontSize: 9, color: "#64748B" }}>TOTAL</div>
+          </div>
+        </div>
+      </div>
+      <div className="progress-bar" style={{ height: 8 }}>
+        <div className="progress-fill" style={{ width: `${pct}%` }}></div>
+      </div>
+      <div style={{ display: "flex", gap: 2, marginTop: 6 }}>
+        {SPRINTS_DATA.map(s => {
+          const p = calcProgress(s.tasks, taskStatuses);
+          return (
+            <div key={s.id} title={s.name} style={{ flex: 1, height: 3, borderRadius: 2, background: p === 100 ? "#22C55E" : p > 0 ? "#3B82F6" : "#1E293B" }}></div>
+          );
+        })}
+      </div>
+      <div style={{ display: "flex", justifyContent: "space-between", marginTop: 3 }}>
+        <span style={{ fontSize: 9, color: "#334155", fontFamily: "JetBrains Mono" }}>S0</span>
+        <span style={{ fontSize: 9, color: "#334155", fontFamily: "JetBrains Mono" }}>S10</span>
+      </div>
+    </div>
+  );
+}
+
+// ─── MAIN APP ─────────────────────────────────────────────────────────────
+function App() {
+  const LS_KEY = "rogii_task_statuses_v2";
+  const LS_EXP = "rogii_experiments_v1";
+  const LS_DEL = "rogii_deliverables_v1";
+  
+  const [taskStatuses, setTaskStatuses] = useState(() => {
+    try { return JSON.parse(localStorage.getItem(LS_KEY)) || {}; } catch { return {}; }
+  });
+  const [experiments, setExperiments] = useState(() => {
+    try { return JSON.parse(localStorage.getItem(LS_EXP)) || EXPERIMENTS_INIT; } catch { return EXPERIMENTS_INIT; }
+  });
+  const [deliverables, setDeliverables] = useState(() => {
+    try { return JSON.parse(localStorage.getItem(LS_DEL)) || DELIVERABLES_DATA; } catch { return DELIVERABLES_DATA; }
+  });
+  
+  const [activeNav, setActiveNav] = useState("roadmap");
+  const [filterSprint, setFilterSprint] = useState("All");
+  const [filterAssignee, setFilterAssignee] = useState("All");
+  const [filterStatus, setFilterStatus] = useState("All");
+  const [filterType, setFilterType] = useState("All");
+  
+  useEffect(() => {
+    localStorage.setItem(LS_KEY, JSON.stringify(taskStatuses));
+  }, [taskStatuses]);
+  useEffect(() => {
+    localStorage.setItem(LS_EXP, JSON.stringify(experiments));
+  }, [experiments]);
+  useEffect(() => {
+    localStorage.setItem(LS_DEL, JSON.stringify(deliverables));
+  }, [deliverables]);
+  
+  const handleStatusChange = useCallback((taskId, newStatus) => {
+    setTaskStatuses(prev => ({ ...prev, [taskId]: newStatus }));
+  }, []);
+  
+  const allTasks = SPRINTS_DATA.flatMap(s => s.tasks);
+  
+  const filteredSprints = SPRINTS_DATA.filter(s => {
+    if (filterSprint !== "All" && s.key !== filterSprint) return false;
+    return true;
+  });
+  
+  const NAV_ITEMS = [
+    { id: "roadmap", label: "Roadmap", icon: "🗺" },
+    { id: "kanban", label: "Kanban Board", icon: "📋" },
+    { id: "experiments", label: "Experiments", icon: "🧪" },
+    { id: "deliverables", label: "Deliverables", icon: "📦" },
+    { id: "risks", label: "Risks & Notes", icon: "⚠️" },
+  ];
+  
+  return (
+    <div>
+      <div className="depth-axis"></div>
+      
+      {/* Sidebar */}
+      <div className="sidebar">
+        <div className="sidebar-logo">
+          <h1>ROGII Wellbore</h1>
+          <p>Geology Prediction · Kaggle</p>
+          <p style={{ marginTop: 6, fontSize: 9, color: "#334155" }}>TEAM ROADMAP v1.0</p>
+        </div>
+        <nav className="sidebar-nav">
+          <div className="nav-section">Views</div>
+          {NAV_ITEMS.map(item => (
+            <div
+              key={item.id}
+              className={`nav-item ${activeNav === item.id ? "active" : ""}`}
+              onClick={() => setActiveNav(item.id)}
+            >
+              <span className="icon">{item.icon}</span>
+              {item.label}
+            </div>
+          ))}
+          <div className="nav-section" style={{ marginTop: 12 }}>Sprints</div>
+          {SPRINTS_DATA.map(s => {
+            const p = calcProgress(s.tasks, taskStatuses);
+            return (
+              <div
+                key={s.id}
+                className={`nav-item`}
+                onClick={() => { setActiveNav("roadmap"); setFilterSprint(s.key); }}
+                style={{ justifyContent: "space-between" }}
+              >
+                <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                  <span className="icon" style={{ fontSize: 8, color: "#0EA5E9", fontFamily: "JetBrains Mono" }}>{s.key}</span>
+                  <span style={{ fontSize: 11 }}>{s.week}</span>
+                </div>
+                <span style={{ fontSize: 9, color: p === 100 ? "#22C55E" : "#475569", fontFamily: "JetBrains Mono" }}>{p}%</span>
+              </div>
+            );
+          })}
+        </nav>
+        <div className="sidebar-footer">
+          <div style={{ fontSize: 9, color: "#475569", marginBottom: 6, textTransform: "uppercase", letterSpacing: "0.08em" }}>Team</div>
+          <div className="team-badges">
+            <span className="team-badge badge-a">👤 A</span>
+            <span className="team-badge badge-b">👤 B</span>
+          </div>
+          <div style={{ marginTop: 10, fontSize: 9, color: "#334155" }}>
+            <button onClick={() => { localStorage.clear(); window.location.reload(); }} style={{ background: "none", border: "1px solid #1E293B", color: "#475569", padding: "3px 8px", borderRadius: 4, cursor: "pointer", fontSize: 9, fontFamily: "Inter" }}>Reset Data</button>
+          </div>
+        </div>
+      </div>
+      
+      {/* Main */}
+      <div className="main">
+        <div className="topbar">
+          <div>
+            <div className="page-title">
+              {activeNav === "roadmap" && "📍 Roadmap Dashboard"}
+              {activeNav === "kanban" && "📋 Kanban Board"}
+              {activeNav === "experiments" && "🧪 Experiment Tracker"}
+              {activeNav === "deliverables" && "📦 Deliverables"}
+              {activeNav === "risks" && "⚠️ Risk & Notes"}
+            </div>
+            <div className="page-subtitle">ROGII Wellbore Geology Prediction · {allTasks.length} tasks · {SPRINTS_DATA.length} sprints</div>
+          </div>
+          <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+            <span className="pill status-in-progress" style={{ fontSize: 11 }}>🟢 Active Competition</span>
+          </div>
+        </div>
+        
+        <div className="content-area">
+          {/* ROADMAP */}
+          {activeNav === "roadmap" && (
+            <div>
+              <OverallProgress allTasks={allTasks} taskStatuses={taskStatuses} />
+              
+              {/* Filters */}
+              <div className="filter-bar">
+                <span style={{ fontSize: 11, color: "#64748B", marginRight: 4 }}>🔍 Lọc:</span>
+                <select className="filter-select" value={filterSprint} onChange={e => setFilterSprint(e.target.value)}>
+                  <option value="All">All Sprints</option>
+                  {SPRINTS_DATA.map(s => <option key={s.key} value={s.key}>{s.key} · {s.week}</option>)}
+                </select>
+                <select className="filter-select" value={filterAssignee} onChange={e => setFilterAssignee(e.target.value)}>
+                  <option value="All">All Members</option>
+                  <option value="A">Member A</option>
+                  <option value="B">Member B</option>
+                  <option value="Both">Cả hai</option>
+                </select>
+                <select className="filter-select" value={filterStatus} onChange={e => setFilterStatus(e.target.value)}>
+                  <option value="All">All Status</option>
+                  {STATUS_OPTIONS.map(s => <option key={s}>{s}</option>)}
+                </select>
+                <select className="filter-select" value={filterType} onChange={e => setFilterType(e.target.value)}>
+                  <option value="All">All Types</option>
+                  {["EDA","Modeling","Validation","Submission","Documentation"].map(t => <option key={t}>{t}</option>)}
+                </select>
+                {(filterSprint !== "All" || filterAssignee !== "All" || filterStatus !== "All" || filterType !== "All") && (
+                  <button className="btn-secondary" style={{ fontSize: 11 }} onClick={() => { setFilterSprint("All"); setFilterAssignee("All"); setFilterStatus("All"); setFilterType("All"); }}>✕ Clear</button>
+                )}
+              </div>
+              
+              <div className="gap-4">
+                {filteredSprints.map(sprint => (
+                  <SprintCard
+                    key={sprint.id}
+                    sprint={sprint}
+                    taskStatuses={taskStatuses}
+                    onStatusChange={handleStatusChange}
+                    filterAssignee={filterAssignee}
+                    filterStatus={filterStatus}
+                    filterType={filterType}
+                  />
+                ))}
+              </div>
+            </div>
+          )}
+          
+          {/* KANBAN */}
+          {activeNav === "kanban" && (
+            <div>
+              <OverallProgress allTasks={allTasks} taskStatuses={taskStatuses} />
+              <KanbanBoard allTasks={allTasks} taskStatuses={taskStatuses} onStatusChange={handleStatusChange} />
+            </div>
+          )}
+          
+          {/* EXPERIMENTS */}
+          {activeNav === "experiments" && (
+            <div className="card">
+              <ExperimentTracker experiments={experiments} setExperiments={setExperiments} />
+            </div>
+          )}
+          
+          {/* DELIVERABLES */}
+          {activeNav === "deliverables" && (
+            <DeliverablesPanel deliverables={deliverables} setDeliverables={setDeliverables} />
+          )}
+          
+          {/* RISKS */}
+          {activeNav === "risks" && (
+            <div>
+              <div style={{ marginBottom: 16 }}>
+                <div style={{ fontSize: 11, color: "#64748B", marginBottom: 8 }}>5 rủi ro chính cần theo dõi xuyên suốt dự án. Mỗi sprint cần review lại checklist này.</div>
+              </div>
+              <RiskPanel />
+              
+              <div style={{ marginTop: 20 }}>
+                <div className="section-header">
+                  <h2>📝 Notes chung</h2>
+                  <div className="section-line"></div>
+                </div>
+                <div className="card">
+                  <textarea
+                    className="notes-area"
+                    style={{ width: "100%", minHeight: 200 }}
+                    placeholder="Ghi chú chung cho team: insights, quyết định kỹ thuật, URLs, paper references..."
+                    defaultValue={localStorage.getItem("rogii_notes") || ""}
+                    onChange={e => localStorage.setItem("rogii_notes", e.target.value)}
+                  />
+                  <div style={{ fontSize: 10, color: "#334155", marginTop: 6 }}>💾 Tự động lưu vào localStorage</div>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.render(<App />, document.getElementById("root"));
+</script>
+</body>
+</html>
